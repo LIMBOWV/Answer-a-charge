@@ -14,9 +14,10 @@ public interface CustomerMapper {
      * 分页查询客户列表
      * @param keyword 关键字(姓名/电话)
      * @param status 客户状态
+     * @param sellerId 销售人员ID
      * @return 客户列表
      */
-    List<Customer> list(@Param("keyword") String keyword, @Param("status") Integer status);
+    List<Customer> list(@Param("keyword") String keyword, @Param("status") Integer status, @Param("sellerId") Long sellerId);
     
     /**
      * 根据ID查询客户详情

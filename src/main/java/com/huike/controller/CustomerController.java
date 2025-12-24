@@ -126,7 +126,7 @@ public class CustomerController {
      */
     @RequestMapping("/formalCustomer")
     public String formalCustomer(Model model, @ModelAttribute("qo") CustomerQuery qo) {
-        qo.setStatus(1L); // 正式客户状态
+        qo.setStatus(3L); // 正式客户状态
         PageInfo<Customer> pageInfo = customerService.list(qo);
         
         // 查询数据字典和员工列表
@@ -184,7 +184,7 @@ public class CustomerController {
      */
     @RequestMapping("/failCustomer")
     public String failCustomer(Model model, @ModelAttribute("qo") CustomerQuery qo) {
-        qo.setStatus(3L); // 失败客户状态
+        qo.setStatus(1L); // 失败客户状态
         PageInfo<Customer> pageInfo = customerService.list(qo);
         
         // 查询数据字典和员工列表

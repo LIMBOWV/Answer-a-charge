@@ -36,6 +36,9 @@
             <if test="status != null">
                 AND status = #{status}
             </if>
+            <if test="sellerId != null">
+                AND seller_id = #{sellerId}
+            </if>
         </where>
         ORDER BY input_time DESC
     </select>

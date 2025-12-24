@@ -38,7 +38,7 @@ public class CustomerServiceImpl implements CustomerService {
     public PageInfo<Customer> list(CustomerQuery qo) {
         PageHelper.startPage(qo.getCurrentPage(), qo.getPageSize());
         Integer status = qo.getStatus() != null ? qo.getStatus().intValue() : null;
-        List<Customer> customers = customerMapper.list(qo.getKeyword(), status);
+        List<Customer> customers = customerMapper.list(qo.getKeyword(), status, qo.getSellerId());
         
         // 填充关联对象
         for (Customer customer : customers) {
