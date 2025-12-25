@@ -20,9 +20,10 @@ public interface CustomerTraceHistoryMapper {
     /**
      * 分页查询跟进记录
      * @param keyword 关键字
+     * @param type 跟进类型
      * @return 跟进记录列表
      */
-    List<CustomerTraceHistory> list(@Param("keyword") String keyword);
+    List<CustomerTraceHistory> list(@Param("keyword") String keyword, @Param("type") Long type);
     
     /**
      * 根据ID查询跟进记录详情

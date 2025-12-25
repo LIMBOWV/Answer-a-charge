@@ -50,7 +50,8 @@ public class CustomerTraceHistoryServiceImpl implements CustomerTraceHistoryServ
     @Override
     public PageInfo<CustomerTraceHistory> list(HistoryQuery qo) {
         PageHelper.startPage(qo.getCurrentPage(), qo.getPageSize());
-        List<CustomerTraceHistory> histories = traceHistoryMapper.list(qo.getKeyword());
+        Long type = qo.getType() != null ? qo.getType().longValue() : null;
+        List<CustomerTraceHistory> histories = traceHistoryMapper.list(qo.getKeyword(), type);
         
         for (CustomerTraceHistory history : histories) {
             fillHistoryRelations(history);

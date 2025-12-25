@@ -39,6 +39,9 @@
                 AND (trace_details LIKE CONCAT('%', #{keyword}, '%')
                 OR remark LIKE CONCAT('%', #{keyword}, '%'))
             </if>
+            <if test="type != null">
+                AND type = #{type}
+            </if>
         </where>
         ORDER BY trace_time DESC, input_time DESC
     </select>
