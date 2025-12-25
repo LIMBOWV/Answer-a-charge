@@ -397,4 +397,22 @@ public class CustomerController {
         // 重定向回客户池页面
         return "redirect:/customer/customerPool";
     }
+    
+    /**
+     * 客户池移交客户
+     * 请求地址: /customer/poolTransfer
+     * 功能: 从客户池将客户移交给指定销售人员
+     */
+    @RequestMapping("/poolTransfer")
+    public String poolTransfer(Long customerId, Long newSellerId, String reason) {
+        // 获取当前登录用户作为操作人员
+        Subject subject = SecurityUtils.getSubject();
+        Employee currentUser = (Employee) subject.getPrincipal();
+        
+        // 调用转移服务
+        transferService.transfer(customerId, newSellerId, reason, currentUser.getId());
+        
+        // 重定向回客户池页面
+        return "redirect:/customer/customerPool";
+    }
 }
