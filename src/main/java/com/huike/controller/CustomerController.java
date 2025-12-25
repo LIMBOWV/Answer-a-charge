@@ -2,10 +2,13 @@ package com.huike.controller;
 
 import com.github.pagehelper.PageInfo;
 import com.huike.entity.Customer;
+import com.huike.entity.CustomerTraceHistory;
 import com.huike.entity.Employee;
 import com.huike.entity.SystemDictionaryItem;
 import com.huike.query.CustomerQuery;
 import com.huike.service.CustomerService;
+import com.huike.service.CustomerTraceHistoryService;
+import com.huike.service.CustomerTransferService;
 import com.huike.service.EmployeeService;
 import com.huike.service.SystemDictionaryItemService;
 import org.apache.shiro.SecurityUtils;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,16 +36,22 @@ import java.util.Map;
 @Controller
 @RequestMapping("/customer")
 public class CustomerController {
-    
+
     @Autowired
     private CustomerService customerService;
-    
+
     @Autowired
     private SystemDictionaryItemService dictionaryItemService;
-    
+
     @Autowired
     private EmployeeService employeeService;
+
+    @Autowired
+    private CustomerTraceHistoryService traceHistoryService;
     
+    @Autowired
+    private CustomerTransferService transferService;
+
     /**
      * 客户列表页面
      * 请求地址: /customer/list
@@ -50,24 +60,24 @@ public class CustomerController {
     @RequestMapping("/list")
     public String list(Model model, @ModelAttribute("qo") CustomerQuery qo) {
         PageInfo<Customer> pageInfo = customerService.list(qo);
-        
+
         // 查询数据字典: 职业、来源、跟进类型
         List<SystemDictionaryItem> jobs = dictionaryItemService.listBySn("job");
         List<SystemDictionaryItem> sources = dictionaryItemService.listBySn("source");
         List<SystemDictionaryItem> traceTypes = dictionaryItemService.listBySn("communicationMethod");
-        
+
         // 查询所有员工作为销售人员选项
         List<Employee> sellers = employeeService.getAll();
-        
+
         model.addAttribute("pageInfo", pageInfo);
         model.addAttribute("pageInfoJob", jobs);
         model.addAttribute("pageInfoSource", sources);
         model.addAttribute("pageInfoTraceType", traceTypes);
         model.addAttribute("sellers", sellers);
-        
+
         return "customer/list";
     }
-    
+
     /**
      * 客户池页面
      * 请求地址: /customer/customerPool
@@ -76,18 +86,18 @@ public class CustomerController {
     @RequestMapping("/customerPool")
     public String customerPool(Model model, @ModelAttribute("qo") CustomerQuery qo) {
         PageInfo<Customer> pageInfo = customerService.listCustomerPool(qo);
-        
+
         // 查询销售人员和员工列表
         List<Employee> sellers = employeeService.getAll();
         List<Employee> employees = employeeService.getAll();
-        
+
         model.addAttribute("pageInfo", pageInfo);
         model.addAttribute("sellers", sellers);
         model.addAttribute("employees", employees);
-        
+
         return "customer/customerpoollist";
     }
-    
+
     /**
      * 潜在客户列表
      * 请求地址: /customer/potentialCustomer
@@ -97,17 +107,17 @@ public class CustomerController {
     public String potentialCustomer(Model model, @ModelAttribute("qo") CustomerQuery qo) {
         qo.setStatus(2L); // 潜在客户状态
         PageInfo<Customer> pageInfo = customerService.list(qo);
-        
+
         // 查询数据字典: 职业、来源、跟进类型、跟进目的
         List<SystemDictionaryItem> jobs = dictionaryItemService.listBySn("job");
         List<SystemDictionaryItem> sources = dictionaryItemService.listBySn("source");
         List<SystemDictionaryItem> traceTypeIds = dictionaryItemService.listBySn("communicationMethod");
         List<SystemDictionaryItem> types = dictionaryItemService.listBySn("tracePurpose");
-        
+
         // 查询所有员工
         List<Employee> employees = employeeService.getAll();
         List<Employee> sellers = employeeService.getAll();
-        
+
         model.addAttribute("pageInfo", pageInfo);
         model.addAttribute("jobs", jobs);
         model.addAttribute("sources", sources);
@@ -115,10 +125,10 @@ public class CustomerController {
         model.addAttribute("types", types);
         model.addAttribute("employees", employees);
         model.addAttribute("sellers", sellers);
-        
+
         return "customer/potentialcustomerlist";
     }
-    
+
     /**
      * 正式客户列表
      * 请求地址: /customer/formalCustomer
@@ -128,7 +138,7 @@ public class CustomerController {
     public String formalCustomer(Model model, @ModelAttribute("qo") CustomerQuery qo) {
         qo.setStatus(3L); // 正式客户状态
         PageInfo<Customer> pageInfo = customerService.list(qo);
-        
+
         // 查询数据字典和员工列表
         List<SystemDictionaryItem> jobs = dictionaryItemService.listBySn("job");
         List<SystemDictionaryItem> sources = dictionaryItemService.listBySn("source");
@@ -136,7 +146,7 @@ public class CustomerController {
         List<SystemDictionaryItem> types = dictionaryItemService.listBySn("tracePurpose");
         List<Employee> employees = employeeService.getAll();
         List<Employee> sellers = employeeService.getAll();
-        
+
         model.addAttribute("pageInfo", pageInfo);
         model.addAttribute("jobs", jobs);
         model.addAttribute("sources", sources);
@@ -144,10 +154,10 @@ public class CustomerController {
         model.addAttribute("types", types);
         model.addAttribute("employees", employees);
         model.addAttribute("sellers", sellers);
-        
+
         return "customer/formallist";
     }
-    
+
     /**
      * 流失客户列表
      * 请求地址: /customer/loseCustomer
@@ -157,7 +167,7 @@ public class CustomerController {
     public String loseCustomer(Model model, @ModelAttribute("qo") CustomerQuery qo) {
         qo.setStatus(0L); // 流失客户状态
         PageInfo<Customer> pageInfo = customerService.list(qo);
-        
+
         // 查询数据字典和员工列表
         List<SystemDictionaryItem> jobs = dictionaryItemService.listBySn("job");
         List<SystemDictionaryItem> sources = dictionaryItemService.listBySn("source");
@@ -165,7 +175,7 @@ public class CustomerController {
         List<SystemDictionaryItem> types = dictionaryItemService.listBySn("tracePurpose");
         List<Employee> employees = employeeService.getAll();
         List<Employee> sellers = employeeService.getAll();
-        
+
         model.addAttribute("pageInfo", pageInfo);
         model.addAttribute("jobs", jobs);
         model.addAttribute("sources", sources);
@@ -173,10 +183,10 @@ public class CustomerController {
         model.addAttribute("types", types);
         model.addAttribute("employees", employees);
         model.addAttribute("sellers", sellers);
-        
+
         return "customer/losecustomerlist";
     }
-    
+
     /**
      * 失败客户列表
      * 请求地址: /customer/failCustomer
@@ -186,7 +196,7 @@ public class CustomerController {
     public String failCustomer(Model model, @ModelAttribute("qo") CustomerQuery qo) {
         qo.setStatus(1L); // 失败客户状态
         PageInfo<Customer> pageInfo = customerService.list(qo);
-        
+
         // 查询数据字典和员工列表
         List<SystemDictionaryItem> jobs = dictionaryItemService.listBySn("job");
         List<SystemDictionaryItem> sources = dictionaryItemService.listBySn("source");
@@ -194,7 +204,7 @@ public class CustomerController {
         List<SystemDictionaryItem> types = dictionaryItemService.listBySn("tracePurpose");
         List<Employee> employees = employeeService.getAll();
         List<Employee> sellers = employeeService.getAll();
-        
+
         model.addAttribute("pageInfo", pageInfo);
         model.addAttribute("jobs", jobs);
         model.addAttribute("sources", sources);
@@ -202,10 +212,10 @@ public class CustomerController {
         model.addAttribute("types", types);
         model.addAttribute("employees", employees);
         model.addAttribute("sellers", sellers);
-        
+
         return "customer/failcustomerlist";
     }
-    
+
     /**
      * 跳转到客户添加/编辑页面
      * 请求地址: /customer/input
@@ -218,17 +228,17 @@ public class CustomerController {
             Customer customer = customerService.getCustomerById(id);
             model.addAttribute("customer", customer);
         }
-        
+
         // 查询数据字典
         List<SystemDictionaryItem> jobs = dictionaryItemService.listBySn("job");
         List<SystemDictionaryItem> sources = dictionaryItemService.listBySn("source");
-        
+
         model.addAttribute("jobs", jobs);
         model.addAttribute("sources", sources);
-        
+
         return "customer/input";
     }
-    
+
     /**
      * 保存或更新客户
      * 请求地址: /customer/saveOrUpdate
@@ -239,7 +249,7 @@ public class CustomerController {
         // 获取当前登录用户作为录入人员
         Subject subject = SecurityUtils.getSubject();
         Employee currentUser = (Employee) subject.getPrincipal();
-        
+
         if (customer.getId() == null) {
             // 新增
             customer.setInputUserId(currentUser.getId());
@@ -249,10 +259,10 @@ public class CustomerController {
             // 更新
             customerService.update(customer);
         }
-        
+
         return "redirect:/customer/list";
     }
-    
+
     /**
      * 删除客户
      * 请求地址: /customer/delete
@@ -272,7 +282,7 @@ public class CustomerController {
         }
         return result;
     }
-    
+
     /**
      * 分配客户给销售人员
      * 请求地址: /customer/assign
@@ -292,7 +302,7 @@ public class CustomerController {
         }
         return result;
     }
-    
+
     /**
      * 更新客户状态
      * 请求地址: /customer/updateStatus
@@ -312,7 +322,7 @@ public class CustomerController {
         }
         return result;
     }
-    
+
     /**
      * 客户数据统计页面
      * 请求地址: /customer/echarts
@@ -323,7 +333,45 @@ public class CustomerController {
         // 统计各状态客户数量
         List<Map<String, Object>> statusCount = customerService.countByStatus();
         model.addAttribute("statusCount", statusCount);
-        
+
         return "customer/echarts";
+    }
+
+    /**
+     * 客户跟进提交
+     * 请求地址: /customer/followEdit
+     * 功能: 保存客户跟进记录
+     */
+    @RequestMapping("/followEdit")
+    public String followEdit(CustomerTraceHistory traceHistory) {
+        // 获取当前登录用户作为录入人员
+        Subject subject = SecurityUtils.getSubject();
+        Employee currentUser = (Employee) subject.getPrincipal();
+
+        traceHistory.setInputUserId(currentUser.getId());
+        traceHistory.setInputTime(new Date());
+
+        traceHistoryService.save(traceHistory);
+
+        // 重定向回潜在客户页面
+        return "redirect:/customer/potentialCustomer";
+    }
+    
+    /**
+     * 客户移交提交
+     * 请求地址: /customer/transfer
+     * 功能: 移交客户给新的销售人员
+     */
+    @RequestMapping("/transfer")
+    public String transfer(Long customerId, Long newSellerId, String reason) {
+        // 获取当前登录用户作为操作人员
+        Subject subject = SecurityUtils.getSubject();
+        Employee currentUser = (Employee) subject.getPrincipal();
+        
+        // 调用转移服务
+        transferService.transfer(customerId, newSellerId, reason, currentUser.getId());
+        
+        // 重定向回潜在客户页面
+        return "redirect:/customer/potentialCustomer";
     }
 }
