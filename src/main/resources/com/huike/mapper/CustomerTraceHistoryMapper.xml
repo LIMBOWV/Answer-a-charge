@@ -32,18 +32,22 @@
     
     <!-- 分页查询跟进记录 -->
     <select id="list" resultMap="BaseResultMap">
-        SELECT <include refid="Base_Column_List" />
-        FROM customertracehistory
+        SELECT cth.id, cth.trace_time, cth.trace_details, cth.trace_type_id, cth.trace_result, 
+               cth.remark, cth.customer_id, cth.input_user_id, cth.input_time, cth.type
+        FROM customertracehistory cth
+        LEFT JOIN customer c ON cth.customer_id = c.id
         <where>
             <if test="keyword != null and keyword != ''">
-                AND (trace_details LIKE CONCAT('%', #{keyword}, '%')
-                OR remark LIKE CONCAT('%', #{keyword}, '%'))
+                AND (cth.trace_details LIKE CONCAT('%', #{keyword}, '%')
+                OR cth.remark LIKE CONCAT('%', #{keyword}, '%')
+                OR c.name LIKE CONCAT('%', #{keyword}, '%')
+                OR c.tel LIKE CONCAT('%', #{keyword}, '%'))
             </if>
             <if test="type != null">
-                AND type = #{type}
+                AND cth.type = #{type}
             </if>
         </where>
-        ORDER BY trace_time DESC, input_time DESC
+        ORDER BY cth.trace_time DESC, cth.input_time DESC
     </select>
     
     <!-- 根据ID查询跟进记录 -->

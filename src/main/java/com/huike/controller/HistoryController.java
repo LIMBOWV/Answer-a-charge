@@ -67,4 +67,20 @@ public class HistoryController {
         
         return "history/transferpage";
     }
+    
+    /**
+     * 更新跟进记录
+     * 请求地址: /history/update
+     * 功能: 编辑保存跟进记录
+     */
+    @RequestMapping("/update")
+    public String update(CustomerTraceHistory history, Long customerId) {
+        // customerId 参数接收真实的跟进记录ID（前端通过historyId字段传递）
+        if (customerId != null) {
+            history.setId(customerId);
+        }
+        traceHistoryService.update(history);
+        return "redirect:/history/toTraceHistoryPage";
+    }
 }
+

@@ -99,6 +99,7 @@
             if (data){
                 $("#customerName-follow").val(data.customer.name);
                 $("#traceTime").val(traceTime);
+                $("#historyId").val(data.id);
                 $("input[name='id']").val(data.customer.id);
                 $("#traceDetails").val(data.traceDetails);
                 $("#traceTypeId").val(data.traceTypes.id);
@@ -119,6 +120,7 @@
                 <h4 class="modal-title">跟进记录</h4>
             </div>
             <form action="/history/update" method="post">
+                <input type="hidden" name="customerId" id="historyId">
                 <input type="hidden" name="id">
                 <div class="modal-body">
                     <div class="form-group">
@@ -145,7 +147,8 @@
                         <select class="form-control" id="traceResult" name="traceResult">
                             <!--                            <option th:each="item:${pageInfoTraceResult}" th:value="${item.id}" th:text="${item.traceResult}">-->
                             <option value="3" th:selected="${traceResult=='3'}">优</option>
-                            <option value="2" th:selected="${traceResult=='2'}">中</option>
+                            <option value="2" th:selected="${traceResult=='2'}">中</option>.
+
                             <option value="1" th:selected="${traceResult=='1'}">差</option>
                         </select>
                     </div>
