@@ -57,7 +57,11 @@ public class Customer implements Serializable {
         map.put("sourceId",sourceId);
         map.put("source",source);
         map.put("sellerId",sellerId);
-        map.put("seller",seller);
+        // 确保 seller 即使为 null 也返回空对象，避免前端 JavaScript 报错
+        map.put("seller", seller != null ? seller : new HashMap<String, Object>() {{
+            put("id", null);
+            put("name", null);
+        }});
         map.put("inputUserId",inputUserId);
         map.put("inputUser",inputUser);
         map.put("inputTime",inputTime);

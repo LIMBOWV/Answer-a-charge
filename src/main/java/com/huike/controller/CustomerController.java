@@ -253,7 +253,7 @@ public class CustomerController {
         if (customer.getId() == null) {
             // 新增
             customer.setInputUserId(currentUser.getId());
-            customer.setStatus(3); // 默认为潜在客户
+            customer.setStatus(2); // 默认为潜在客户
             customerService.save(customer);
         } else {
             // 更新
@@ -373,5 +373,28 @@ public class CustomerController {
         
         // 重定向回潜在客户页面
         return "redirect:/customer/potentialCustomer";
+    }
+    
+    /**
+     * 客户池吸纳客户
+     * 请求地址: /customer/absorb
+     * 功能: 当前登录用户从客户池吸纳客户给自己
+     */
+    @RequestMapping("/absorb")
+    public String absorb(Long customerId, String reason) {
+        // 获取当前登录用户
+        Subject subject = SecurityUtils.getSubject();
+        Employee currentUser = (Employee) subject.getPrincipal();
+        
+        // 将客户分配给当前登录用户
+        customerService.assignSeller(customerId, currentUser.getId());
+        
+        // 如果提供了备注，记录为转移记录
+        if (reason != null && !reason.trim().isEmpty()) {
+            transferService.transfer(customerId, currentUser.getId(), reason, currentUser.getId());
+        }
+        
+        // 重定向回客户池页面
+        return "redirect:/customer/customerPool";
     }
 }
