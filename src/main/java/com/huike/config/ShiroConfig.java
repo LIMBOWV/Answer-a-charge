@@ -26,6 +26,7 @@ public class ShiroConfig {
         * */
         Map<String,String> map = new HashMap<>();
         map.put("/user/login","anon");
+        map.put("/user/captchaImage","anon");
         map.put("/css/**","anon");
         map.put("/js/**","anon");
         map.put("/img/**","anon");

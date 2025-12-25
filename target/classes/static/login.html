@@ -36,6 +36,16 @@
                 <input type="password" class="form-control" placeholder="请输入密码" name="password" value="1">
                 <span class="glyphicon glyphicon-lock form-control-feedback"></span>
             </div>
+            <div class="form-group has-feedback">
+                <div class="row">
+                    <div class="col-xs-6">
+                        <input type="text" class="form-control" placeholder="验证码" name="captcha">
+                    </div>
+                    <div class="col-xs-6">
+                        <img src="/user/captchaImage" id="captchaImg" style="width: 100%; height: 34px; cursor: pointer;" title="点击刷新">
+                    </div>
+                </div>
+            </div>
             <div class="row">
                 <div class="col-xs-4">
                     <button type="button" class="btn btn-primary btn-block btn-flat submitBtn">登录</button>
@@ -44,6 +54,11 @@
         </form>
         <script>
             $(function () {
+                // 刷新验证码
+                $('#captchaImg').click(function() {
+                    $(this).attr('src', '/user/captchaImage?t=' + new Date().getTime());
+                });
+
                 $('.submitBtn').click(function () {
                     console.log("我是ikun我怕谁");
                     $.post("user/login", $('#loginForm').serialize(), function (data) {
