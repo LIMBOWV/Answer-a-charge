@@ -101,4 +101,12 @@ public class EmployeeController {
         }
         return "redirect:/employee/list";
     }
+
+    @RequestMapping("/delete")
+    public String delete(Long id){
+        if(id != null){
+            employeeService.delete(id);
+        }
+        return "redirect:/employee/list";
+    }
 }

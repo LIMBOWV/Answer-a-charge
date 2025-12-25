@@ -10,7 +10,7 @@ spring:
     druid:
       url: jdbc:mysql:///rbac
       username: root
-      password: 123456
+      password: 20010223
       driver-class-name: com.mysql.cj.jdbc.Driver
   main:
     allow-circular-references: true #�ſ�������ѭ��������Ҫ��

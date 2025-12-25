@@ -14,6 +14,8 @@ public interface EmployeeService {
     Employee getEmployeeById(Long id);
 
     void update(Employee employee, Integer[] roleIds);
+
+    void delete(Long id);
     
     List<Employee> getAll();
 }

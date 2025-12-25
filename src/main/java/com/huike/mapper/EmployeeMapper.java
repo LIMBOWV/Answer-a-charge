@@ -18,7 +18,7 @@ public interface EmployeeMapper {
     @Insert("insert into employee_role values (#{employeeId},#{roleId})")
     void add2Mid(Long employeeId, Integer roleId);
 
-    @Select("select * from employee where id = #{曹操}")
+    @Select("select * from employee where id = #{id}")
     Employee getEmployeeById(Long id);
 
     @Select("SELECT * FROM role WHERE id IN(SELECT role_id FROM employee_role WHERE employee_id = #{id})")
@@ -29,6 +29,9 @@ public interface EmployeeMapper {
 
     @Delete("delete from employee_role where employee_id = #{employeeId}")
     void deleteMidByEmpId(Long employeeId);
+
+    @Delete("delete from employee where id = #{id}")
+    void deleteById(Long id);
     
     @Select("select * from employee")
     List<Employee> getAll();

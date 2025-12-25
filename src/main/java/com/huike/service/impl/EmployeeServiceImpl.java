@@ -87,6 +87,14 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
     
     @Override
+    public void delete(Long id) {
+        // 先删除中间表关系
+        employeeMapper.deleteMidByEmpId(id);
+        // 再删除员工
+        employeeMapper.deleteById(id);
+    }
+    
+    @Override
     public List<Employee> getAll() {
         return employeeMapper.getAll();
     }
