@@ -2,6 +2,7 @@ package com.huike.service.impl;
 
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.huike.entity.Permission;
 import com.huike.entity.Role;
 import com.huike.mapper.RoleMapper;
 import com.huike.query.QueryObject;
@@ -47,5 +48,37 @@ public class RoleServiceImpl implements RoleService {
                 roleMapper.add2Mid(roleId,permissionId);
             }
         }
+    }
+
+    @Override
+    public Role getRoleById(Long id) {
+        Role role = roleMapper.selectById(id);
+        if (role != null) {
+            List<Permission> permissions = roleMapper.getPermissionsByRoleId(id);
+            role.setPermissionList(permissions);
+        }
+        return role;
+    }
+
+    @Override
+    public void update(Role role, Integer[] permissionIds) {
+        // 1. 更新角色基本信息
+        roleMapper.update(role);
+        // 2. 删除旧的权限关联
+        roleMapper.deleteMidByRoleId(role.getId());
+        // 3. 添加新的权限关联
+        if(permissionIds != null){
+            for(Integer permissionId : permissionIds){
+                roleMapper.add2Mid(role.getId(), permissionId);
+            }
+        }
+    }
+
+    @Override
+    public void delete(Long id) {
+        // 删除中间表关系
+        roleMapper.deleteMidByRoleId(id);
+        // 删除角色
+        roleMapper.deleteById(id);
     }
 }

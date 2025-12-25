@@ -12,4 +12,10 @@ public interface RoleService {
     PageInfo<Role> list(QueryObject qo);
 
     void save(Role role, Integer[] permissionIds);
+
+    Role getRoleById(Long id);
+
+    void update(Role role, Integer[] permissionIds);
+
+    void delete(Long id);
 }

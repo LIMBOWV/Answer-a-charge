@@ -44,7 +44,11 @@ public class RoleController {
        d.返回：所有权限，跳转到role/input.html
     * */
     @RequestMapping("/input")
-    public String input(Model model){
+    public String input(Model model, Long id){
+        if (id != null) {
+            Role role = roleService.getRoleById(id);
+            model.addAttribute("role", role);
+        }
         List<Permission> permissions =  permissionService.getAll();
         model.addAttribute("permissions",permissions);
         return "role/input";
@@ -58,7 +62,19 @@ public class RoleController {
     * */
     @RequestMapping("/saveOrUpdate")
     public String saveOrUpdate(Role role, Integer[] permissionIds){
-        roleService.save(role,permissionIds);
+        if (role.getId() == null) {
+            roleService.save(role, permissionIds);
+        } else {
+            roleService.update(role, permissionIds);
+        }
+        return "redirect:/role/list";
+    }
+
+    @RequestMapping("/delete")
+    public String delete(Long id) {
+        if (id != null) {
+            roleService.delete(id);
+        }
         return "redirect:/role/list";
     }
 }
