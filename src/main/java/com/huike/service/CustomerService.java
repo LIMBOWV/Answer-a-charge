@@ -22,6 +22,13 @@ public interface CustomerService {
     PageInfo<Customer> list(CustomerQuery qo);
     
     /**
+     * 查询所有符合条件的客户（不分页）
+     * @param qo 查询对象
+     * @return 客户列表
+     */
+    List<Customer> listAll(CustomerQuery qo);
+    
+    /**
      * 根据ID查询客户详情
      * @param id 客户ID
      * @return 客户对象

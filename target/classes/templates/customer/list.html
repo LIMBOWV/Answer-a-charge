@@ -44,6 +44,7 @@
                             </select>
                         </div>
                         <button type="submit" class="btn btn-primary"><span class="glyphicon glyphicon-search"></span> 查询</button>
+                        <button type="button" class="btn btn-warning btn-export"><span class="glyphicon glyphicon-download"></span> 导出</button>
 <!--                        <a href="#" class="btn btn-success btn-input">
                             <span class="glyphicon glyphicon-plus"></span> 添加客户
                         </a>-->
@@ -97,6 +98,14 @@
 
 <script>
     $(function () {
+        // 导出按钮
+        $(".btn-export").click(function () {
+            var url = $("#searchForm").attr("action");
+            $("#searchForm").attr("action", "/customer/export");
+            $("#searchForm").submit();
+            $("#searchForm").attr("action", url);
+        });
+
         // 打开添加模态窗口
         $(".btn-input").click(function () {
             var data = $(this).data("option");

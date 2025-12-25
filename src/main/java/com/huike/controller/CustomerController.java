@@ -13,6 +13,11 @@ import com.huike.service.CustomerTraceHistoryService;
 import com.huike.service.CustomerTransferService;
 import com.huike.service.EmployeeService;
 import com.huike.service.SystemDictionaryItemService;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.subject.Subject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +27,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -51,6 +58,50 @@ public class CustomerController {
     
     @Autowired
     private CustomerTransferService transferService;
+
+    /**
+     * 导出客户列表到 Excel
+     * 请求地址: /customer/export
+     */
+    @RequestMapping("/export")
+    public void export(HttpServletResponse response, CustomerQuery qo) throws IOException {
+        // 1. 设置响应头
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=customers.xlsx");
+
+        // 2. 查询数据 (复用 listAll 逻辑)
+        List<Customer> customers = customerService.listAll(qo);
+
+        // 3. 创建 Excel
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("客户列表");
+
+            // 创建标题行
+            Row headerRow = sheet.createRow(0);
+            String[] headers = {"姓名", "电话", "性别", "年龄", "QQ", "职业", "来源", "销售人员"};
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+            }
+
+            // 填充数据
+            int rowNum = 1;
+            for (Customer customer : customers) {
+                Row row = sheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(customer.getName());
+                row.createCell(1).setCellValue(customer.getTel());
+                row.createCell(2).setCellValue(customer.getGender() != null && customer.getGender() == 1 ? "女" : "男");
+                row.createCell(3).setCellValue(customer.getAge() != null ? customer.getAge() : 0);
+                row.createCell(4).setCellValue(customer.getQq());
+                row.createCell(5).setCellValue(customer.getJob() != null ? customer.getJob().getTitle() : "");
+                row.createCell(6).setCellValue(customer.getSource() != null ? customer.getSource().getTitle() : "");
+                row.createCell(7).setCellValue(customer.getSeller() != null ? customer.getSeller().getName() : "");
+            }
+
+            // 4. 写入输出流
+            workbook.write(response.getOutputStream());
+        }
+    }
 
     /**
      * 客户列表页面

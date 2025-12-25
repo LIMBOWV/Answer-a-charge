@@ -49,6 +49,18 @@ public class CustomerServiceImpl implements CustomerService {
         
         return new PageInfo<>(customers);
     }
+
+    @Override
+    public List<Customer> listAll(CustomerQuery qo) {
+        Integer status = qo.getStatus() != null ? qo.getStatus().intValue() : null;
+        List<Customer> customers = customerMapper.list(qo.getKeyword(), status, qo.getSellerId());
+        
+        // 填充关联对象
+        for (Customer customer : customers) {
+            fillCustomerRelations(customer);
+        }
+        return customers;
+    }
     
     @Override
     public Customer getCustomerById(Long id) {
