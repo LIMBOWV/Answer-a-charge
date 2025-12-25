@@ -4,11 +4,13 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.huike.entity.Customer;
 import com.huike.entity.Employee;
+import com.huike.entity.ReportData;
 import com.huike.entity.SystemDictionaryItem;
 import com.huike.mapper.CustomerMapper;
 import com.huike.mapper.EmployeeMapper;
 import com.huike.mapper.SystemDictionaryItemMapper;
 import com.huike.query.CustomerQuery;
+import com.huike.query.ReportQuery;
 import com.huike.service.CustomerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -118,6 +120,40 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public List<Customer> getAll() {
         return customerMapper.getAll();
+    }
+    
+    @Override
+    public PageInfo<ReportData> reportData(ReportQuery qo) {
+        PageHelper.startPage(qo.getCurrentPage(), qo.getPageSize());
+        List<ReportData> reportList = getReportDataByType(qo);
+        return new PageInfo<>(reportList);
+    }
+    
+    @Override
+    public List<ReportData> reportDataAll(ReportQuery qo) {
+        return getReportDataByType(qo);
+    }
+    
+    /**
+     * 根据分组类型查询报表数据
+     */
+    private List<ReportData> getReportDataByType(ReportQuery qo) {
+        Integer groupType = qo.getGroupType();
+        if (groupType == null) {
+            groupType = 0; // 默认按员工分组
+        }
+        
+        switch (groupType) {
+            case 1:  // 按年分组
+                return customerMapper.reportByYear(qo.getKeyword(), qo.getDateBegin(), qo.getDateEnd());
+            case 2:  // 按月分组
+                return customerMapper.reportByMonth(qo.getKeyword(), qo.getDateBegin(), qo.getDateEnd());
+            case 3:  // 按日分组
+                return customerMapper.reportByDay(qo.getKeyword(), qo.getDateBegin(), qo.getDateEnd());
+            case 0:  // 按员工分组
+            default:
+                return customerMapper.reportByEmployee(qo.getKeyword(), qo.getDateBegin(), qo.getDateEnd());
+        }
     }
     
     /**

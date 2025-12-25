@@ -1,8 +1,10 @@
 package com.huike.mapper;
 
 import com.huike.entity.Customer;
+import com.huike.entity.ReportData;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -84,4 +86,48 @@ public interface CustomerMapper {
      * @return 客户列表
      */
     List<Customer> getAll();
+    
+    /**
+     * 报表统计 - 按员工分组
+     * @param keyword 关键字
+     * @param dateBegin 开始日期
+     * @param dateEnd 结束日期
+     * @return 统计结果
+     */
+    List<ReportData> reportByEmployee(@Param("keyword") String keyword, 
+                                      @Param("dateBegin") Date dateBegin, 
+                                      @Param("dateEnd") Date dateEnd);
+    
+    /**
+     * 报表统计 - 按年分组
+     * @param keyword 关键字
+     * @param dateBegin 开始日期
+     * @param dateEnd 结束日期
+     * @return 统计结果
+     */
+    List<ReportData> reportByYear(@Param("keyword") String keyword, 
+                                   @Param("dateBegin") Date dateBegin, 
+                                   @Param("dateEnd") Date dateEnd);
+    
+    /**
+     * 报表统计 - 按月分组
+     * @param keyword 关键字
+     * @param dateBegin 开始日期
+     * @param dateEnd 结束日期
+     * @return 统计结果
+     */
+    List<ReportData> reportByMonth(@Param("keyword") String keyword, 
+                                    @Param("dateBegin") Date dateBegin, 
+                                    @Param("dateEnd") Date dateEnd);
+    
+    /**
+     * 报表统计 - 按日分组
+     * @param keyword 关键字
+     * @param dateBegin 开始日期
+     * @param dateEnd 结束日期
+     * @return 统计结果
+     */
+    List<ReportData> reportByDay(@Param("keyword") String keyword, 
+                                  @Param("dateBegin") Date dateBegin, 
+                                  @Param("dateEnd") Date dateEnd);
 }

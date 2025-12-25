@@ -146,4 +146,100 @@
         ORDER BY input_time DESC
     </select>
     
+    <!-- 报表统计结果映射 -->
+    <resultMap id="ReportResultMap" type="com.huike.entity.ReportData">
+        <result column="name" property="name" />
+        <result column="num" property="num" />
+    </resultMap>
+    
+    <!-- 报表统计 - 按员工分组 -->
+    <select id="reportByEmployee" resultMap="ReportResultMap">
+        SELECT 
+            IFNULL(e.name, '未分配') as name,
+            COUNT(c.id) as num
+        FROM customer c
+        LEFT JOIN employee e ON c.seller_id = e.id
+        <where>
+            c.status = 2
+            <if test="keyword != null and keyword != ''">
+                AND (e.name LIKE CONCAT('%', #{keyword}, '%')
+                OR c.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="dateBegin != null">
+                AND c.input_time &gt;= #{dateBegin}
+            </if>
+            <if test="dateEnd != null">
+                AND c.input_time &lt;= #{dateEnd}
+            </if>
+        </where>
+        GROUP BY c.seller_id, e.name
+        ORDER BY num DESC
+    </select>
+    
+    <!-- 报表统计 - 按年分组 -->
+    <select id="reportByYear" resultMap="ReportResultMap">
+        SELECT 
+            YEAR(c.input_time) as name,
+            COUNT(c.id) as num
+        FROM customer c
+        <where>
+            c.status = 2
+            <if test="keyword != null and keyword != ''">
+                AND c.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="dateBegin != null">
+                AND c.input_time &gt;= #{dateBegin}
+            </if>
+            <if test="dateEnd != null">
+                AND c.input_time &lt;= #{dateEnd}
+            </if>
+        </where>
+        GROUP BY YEAR(c.input_time)
+        ORDER BY name
+    </select>
+    
+    <!-- 报表统计 - 按月分组 -->
+    <select id="reportByMonth" resultMap="ReportResultMap">
+        SELECT 
+            DATE_FORMAT(c.input_time, '%Y-%m') as name,
+            COUNT(c.id) as num
+        FROM customer c
+        <where>
+            c.status = 2
+            <if test="keyword != null and keyword != ''">
+                AND c.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="dateBegin != null">
+                AND c.input_time &gt;= #{dateBegin}
+            </if>
+            <if test="dateEnd != null">
+                AND c.input_time &lt;= #{dateEnd}
+            </if>
+        </where>
+        GROUP BY DATE_FORMAT(c.input_time, '%Y-%m')
+        ORDER BY name
+    </select>
+    
+    <!-- 报表统计 - 按日分组 -->
+    <select id="reportByDay" resultMap="ReportResultMap">
+        SELECT 
+            DATE_FORMAT(c.input_time, '%Y-%m-%d') as name,
+            COUNT(c.id) as num
+        FROM customer c
+        <where>
+            c.status = 2
+            <if test="keyword != null and keyword != ''">
+                AND c.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="dateBegin != null">
+                AND c.input_time &gt;= #{dateBegin}
+            </if>
+            <if test="dateEnd != null">
+                AND c.input_time &lt;= #{dateEnd}
+            </if>
+        </where>
+        GROUP BY DATE_FORMAT(c.input_time, '%Y-%m-%d')
+        ORDER BY name
+    </select>
+    
 </mapper>

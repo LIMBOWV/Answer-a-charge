@@ -2,7 +2,9 @@ package com.huike.service;
 
 import com.github.pagehelper.PageInfo;
 import com.huike.entity.Customer;
+import com.huike.entity.ReportData;
 import com.huike.query.CustomerQuery;
+import com.huike.query.ReportQuery;
 
 import java.util.List;
 import java.util.Map;
@@ -84,4 +86,18 @@ public interface CustomerService {
      * @return 客户列表
      */
     List<Customer> getAll();
+    
+    /**
+     * 报表统计（分页）
+     * @param qo 查询对象
+     * @return 分页统计结果
+     */
+    PageInfo<ReportData> reportData(ReportQuery qo);
+    
+    /**
+     * 报表统计（全部）
+     * @param qo 查询对象
+     * @return 统计结果列表
+     */
+    List<ReportData> reportDataAll(ReportQuery qo);
 }

@@ -4,8 +4,10 @@ import com.github.pagehelper.PageInfo;
 import com.huike.entity.Customer;
 import com.huike.entity.CustomerTraceHistory;
 import com.huike.entity.Employee;
+import com.huike.entity.ReportData;
 import com.huike.entity.SystemDictionaryItem;
 import com.huike.query.CustomerQuery;
+import com.huike.query.ReportQuery;
 import com.huike.service.CustomerService;
 import com.huike.service.CustomerTraceHistoryService;
 import com.huike.service.CustomerTransferService;
@@ -20,10 +22,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 客户管理控制器
@@ -414,5 +414,76 @@ public class CustomerController {
         
         // 重定向回客户池页面
         return "redirect:/customer/customerPool";
+    }
+    
+    /**
+     * 报表统计页面
+     * 请求地址: /customer/toReportsPage
+     * 功能: 显示潜在客户报表统计
+     */
+    @RequestMapping("/toReportsPage")
+    public String toReportsPage(Model model, @ModelAttribute("qo") ReportQuery qo) {
+        PageInfo<ReportData> pageInfo = customerService.reportData(qo);
+        
+        model.addAttribute("pageInfo", pageInfo);
+        
+        return "customer/echarts";
+    }
+    
+    /**
+     * 柱状图数据接口
+     * 请求地址: /customer/zhuAjax
+     * 功能: 返回柱状图所需的JSON数据
+     */
+    @RequestMapping("/zhuAjax")
+    @ResponseBody
+    public Map<String, Object> zhuAjax(ReportQuery qo) {
+        List<ReportData> reportList = customerService.reportDataAll(qo);
+        
+        // 提取分组名称和数量
+        List<String> names = reportList.stream()
+                .map(ReportData::getName)
+                .collect(Collectors.toList());
+        List<Integer> nums = reportList.stream()
+                .map(ReportData::getNum)
+                .collect(Collectors.toList());
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("data1", names);  // X轴数据（分组名称）
+        result.put("data2", nums);   // Y轴数据（数量）
+        
+        return result;
+    }
+    
+    /**
+     * 饼状图数据接口
+     * 请求地址: /customer/bingAjax
+     * 功能: 返回饼状图所需的JSON数据
+     */
+    @RequestMapping("/bingAjax")
+    @ResponseBody
+    public Map<String, Object> bingAjax(ReportQuery qo) {
+        List<ReportData> reportList = customerService.reportDataAll(qo);
+        
+        // 提取分组名称
+        List<String> names = reportList.stream()
+                .map(ReportData::getName)
+                .collect(Collectors.toList());
+        
+        // 转换为饼图所需的格式 [{name: 'xx', value: 123}, ...]
+        List<Map<String, Object>> pieData = reportList.stream()
+                .map(item -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("name", item.getName());
+                    map.put("value", item.getNum());
+                    return map;
+                })
+                .collect(Collectors.toList());
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("data1", names);    // 图例数据
+        result.put("data2", pieData);  // 饼图数据
+        
+        return result;
     }
 }
