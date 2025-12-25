@@ -48,7 +48,7 @@
                     console.log("我是ikun我怕谁");
                     $.post("user/login", $('#loginForm').serialize(), function (data) {
                         if(data.success) {
-                            location.href = '/department/list';
+                            location.href = '/index';
                         } else {
                             Swal.fire(data.msg);
                         }

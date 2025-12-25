@@ -35,4 +35,7 @@ public interface EmployeeMapper {
     
     @Select("select * from employee")
     List<Employee> getAll();
+    
+    @Select("select count(*) from employee")
+    int countAll();
 }

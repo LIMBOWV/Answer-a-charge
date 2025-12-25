@@ -130,4 +130,10 @@ public interface CustomerMapper {
     List<ReportData> reportByDay(@Param("keyword") String keyword, 
                                   @Param("dateBegin") Date dateBegin, 
                                   @Param("dateEnd") Date dateEnd);
+                                  
+    @org.apache.ibatis.annotations.Select("select count(*) from customer")
+    int countAll();
+
+    @org.apache.ibatis.annotations.Select("select count(*) from customer where status = 2")
+    int countPotential();
 }
