@@ -42,11 +42,14 @@ public class HistoryController {
     public String toTraceHistoryPage(Model model, @ModelAttribute("qo") HistoryQuery qo) {
         PageInfo<CustomerTraceHistory> pageInfo = traceHistoryService.list(qo);
         
-        // 查询数据字典: 跟进类型(交流方式)
+        // 查询数据字典: 跟进类型
         List<SystemDictionaryItem> types = dictionaryItemService.listBySn("tracePurpose");
+        // 查询数据字典: 跟进方式（沟通方式）
+        List<SystemDictionaryItem> traceTypeIds = dictionaryItemService.listBySn("communicationMethod");
         
         model.addAttribute("pageInfo", pageInfo);
         model.addAttribute("types", types);
+        model.addAttribute("traceTypeIds", traceTypeIds);
         
         return "history/tracehistorypage";
     }
